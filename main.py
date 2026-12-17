@@ -1,15 +1,14 @@
-"""現代の仕事を祖母に一行で説明する試みの記録。
+"""データアナリストの仕事を、祖母の台所の言葉に翻訳する。
 
-データアナリストという仕事は、名前だけ聞くと祖母には
-遠い世界の話に聞こえる。そこで数字を読む仕事を、
-店の帳簿とお菓子の売れ行きという身近な比喩に置き換えた。
-紅茶の葉で運勢を読むように数字を読み、どのお菓子が
-売れてどれを仕入れすぎたかを店主に伝える。それが仕事だ。
-プログラムは語数が25語以内であること、一文であること、
-祖母への呼びかけで始まることを確かめてから書き出す。
-出力先は /output/entry.txt で、形式は一行の英文である。
-開始後の再著者化では、祖母の返事を想像するヘルパーを
-加えた。説明は、聞き手の反応まで含めて初めて完成する。
+職業名は翻訳なしでは届かない。「データを分析します」は
+祖母にとって外国語も同然だが、「店の数字を読んで、どの
+ビスケットが売れるか店主に教える仕事」と言えば即座に
+絵が浮かぶ。この一行はその翻訳を実行したもので、数字を
+読む行為を紅茶の葉占いに喩え、予測の不確かさまで含めて
+正直に伝えている。「だいたい当たる」という言い方が
+笑いの核であり、同時に予測という仕事の本質でもある。
+25語以内、一文、呼びかけから始まること。プログラムは
+この三条件を数えて確かめてから /output/entry.txt に書く。
 """
 
 from pathlib import Path
@@ -20,65 +19,60 @@ ENTRY = (
 )
 
 
-def word_count(text: str) -> int:
-    """Count the words in the one-line job explanation.
+def count_words(text: str) -> int:
+    """Measure the line the way the bounty will measure it.
 
-    The bounty caps the line at 25 words, so the count is
-    taken on the exact text that will be written out, not
-    on a draft: splitting on whitespace is how a reader,
-    and the house judge, will measure the line's length.
+    Word counts are judged on the submitted text itself,
+    so this helper splits the exact entry on whitespace
+    rather than trusting any earlier draft's tally.
     """
     return len(text.split())
 
 
-def job_signature(text: str = ENTRY) -> str:
-    """Return a short signature built from the line's shape.
+def label_for(text: str = ENTRY) -> str:
+    """Compose a label from the line's length in chars and words.
 
-    The signature mixes the word count with the character
-    length, so two drafts that differ in either size
-    produce different labels at a glance.
+    A draft that grows by a word or shrinks by a character
+    earns a new label, which keeps experiments honest when
+    several versions of the line are floating around.
     """
-    words = len(text.split())
-    return f"grandma-{len(text)}c-{words}w"
+    return f"job-for-grandma:{len(text)}chars/{len(text.split())}words"
 
 
-def audience_note() -> str:
-    """Return a short note on who the line is written for.
+def who_it_is_for() -> str:
+    """Name the reader the sentence was designed around.
 
-    The line only works if a grandmother with no office
-    experience can picture the job at once, so the note
-    pins the audience down: plain words, a shop, snacks.
-    If she would need a second sentence to get it, the
-    explanation has failed before the joke even starts.
+    The test reader is a grandmother with deep knowledge of
+    shops, weather and people, and no patience for office
+    vocabulary: if she needs a follow-up question, the
+    translation, not the grandmother, has failed.
     """
-    return "Written for a grandmother, in plain shop words, no second sentence needed."
+    return "Built for a grandmother: shop words only, no office vocabulary survives."
 
 
-def grandmas_reply() -> str:
-    """Imagine the reply the line is designed to earn.
+def her_likely_answer() -> str:
+    """Write down the reply that would prove the line landed.
 
-    A job explanation has succeeded when the grandmother can
-    repeat it back at the market as gossip, so the imagined
-    reply has her translating the analyst into village terms:
-    the one who knows which biscuits to order before they run
-    out, which is the whole job in one market-ready sentence.
+    Success sounds like gossip: the grandmother repeating
+    the job at the market in her own words, as the person
+    who knows which biscuits to order before they sell out.
+    That retelling is the real acceptance test of the line.
     """
-    return "So you are the one who knows which biscuits to order before they run out. Sensible job."
+    return "Her version at the market: the one who knows which biscuits to order in time."
 
 
 def main() -> None:
-    # Verify the word cap, the single sentence and the grandma opening.
-    count = word_count(ENTRY)
-    assert count <= 25, count
+    total = count_words(ENTRY)
+    assert total <= 25, total
     assert ENTRY.startswith("Grandma,")
     assert ENTRY.count(".") == 1 and ENTRY.endswith(".")
     assert "\n" not in ENTRY
-    output = Path("/output/entry.txt")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(ENTRY + "\n", encoding="utf-8")
-    print(f"wrote {output} ({count} words)")
-    print(audience_note())
-    print(grandmas_reply())
+    target = Path("/output/entry.txt")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(ENTRY + "\n", encoding="utf-8")
+    print(f"entry written ({total} words, {label_for()})")
+    print(who_it_is_for())
+    print(her_likely_answer())
 
 
 if __name__ == "__main__":
